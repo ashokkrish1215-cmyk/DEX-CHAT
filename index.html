@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEX CHAT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17151f;color:#fff;font-family:Arial,sans-serif}
+.app{display:flex;height:100dvh;overflow:hidden}
+.servers{width:65px;background:#111018;padding:10px 8px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.server{width:46px;height:46px;border-radius:17px;background:#292536;display:grid;place-items:center;font-weight:bold;cursor:pointer;border:0;color:white;font-size:18px}
+.server.active,.server:hover{background:#7950d9;border-radius:13px}
+.channels{width:210px;background:#211e2b;padding:18px 12px;display:flex;flex-direction:column}
+.brand{font-size:20px;font-weight:bold;color:#a98aff;margin-bottom:25px}
+.servername{font-weight:bold;margin-bottom:20px}
+.section{color:#91899e;font-size:11px;font-weight:bold;margin:12px 5px}
+.channel{padding:11px;border-radius:7px;color:#b9b1c6;cursor:pointer}
+.channel.active,.channel:hover{background:#393247;color:white}
+.profile{margin-top:auto;background:#17151f;padding:12px;border-radius:10px;font-size:12px}
+.avatar{background:#8058d7;border-radius:50%;width:32px;height:32px;display:inline-grid;place-items:center;margin-right:8px}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0}
+.header{height:60px;padding:20px;border-bottom:1px solid #302b3a;font-weight:bold}
+.messages{flex:1;overflow-y:auto;padding:20px}
+.welcome{background:#24202f;border-radius:14px;padding:20px;margin-bottom:22px}
+.welcome h2{margin:0 0 8px;color:#b49aff}
+.message{display:flex;gap:12px;margin:20px 0;align-items:flex-start}
+.message .avatar{flex-shrink:0}
+.name{font-weight:bold;font-size:14px}
+.time{color:#81798d;font-size:10px;margin-left:8px}
+.content{color:#ded9e7;margin-top:6px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.composer{padding:15px 20px;display:flex;gap:10px}
+.composer input{flex:1;min-width:0;background:#302b3a;border:0;border-radius:10px;padding:15px;color:white;outline:none}
+.composer button{background:#8058d7;border:0;border-radius:10px;color:white;padding:0 18px;font-weight:bold}
+.members{width:155px;background:#211e2b;padding:20px 12px}
+.members h4{color:#a69bb5;font-size:11px}
+.member{font-size:12px;margin:17px 0;color:#d6d0df}
+.dot{display:inline-block;width:8px;height:8px;background:#43d88b;border-radius:50%;margin-right:7px}
+@media(max-width:650px){
+.channels{width:145px;padding:12px 8px}
+.members{display:none}
+.servers{width:55px}
+.server{width:40px;height:40px}
+.brand{font-size:16px}
+.messages{padding:13px}
+.header{padding:20px 12px}
+.composer{padding:10px}
+}
+@media(max-width:370px){.channels{width:120px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="servers">
+<button class="server active" onclick="switchServer('DEX COMMUNITY',this)">D</button>
+<button class="server" onclick="switchServer('GAMING HUB',this)">G</button>
+<button class="server" onclick="switchServer('FRIENDS',this)">F</button>
+<button class="server" onclick="switchServer('TECH ZONE',this)">T</button>
+<button class="server" onclick="alert('More servers coming soon!')">+</button>
+</div>
+
+<div class="channels">
+<div class="brand">DEX CHAT</div>
+<div class="servername" id="serverName">DEX COMMUNITY</div>
+<div class="section">TEXT CHANNELS</div>
+<div class="channel active" onclick="switchChannel('general',this)"># general</div>
+<div class="channel" onclick="switchChannel('chat',this)"># chat</div>
+<div class="channel" onclick="switchChannel('memes',this)"># memes</div>
+<div class="channel" onclick="switchChannel('announcements',this)"># announcements</div>
+<div class="profile"><span class="avatar">D</span> DEX User<br><span style="color:#43d88b">● Online</span></div>
+</div>
+
+<div class="chat">
+<div class="header" id="channelTitle"># general</div>
+<div class="messages" id="messages">
+<div class="welcome">
+<h2>Welcome to DEX CHAT!</h2>
+<p style="color:#c5bdce;font-size:13px">Your community starts here. Say hello!</p>
+</div>
+</div>
+<form class="composer" id="form">
+<input id="input" placeholder="Message #general..." autocomplete="off">
+<button type="submit">SEND</button>
+</form>
+</div>
+
+<div class="members">
+<h4>ONLINE — 3</h4>
+<div class="member"><span class="dot"></span> DEX User</div>
+<div class="member"><span class="dot"></span> Alex</div>
+<div class="member"><span class="dot"></span> Jordan</div>
+<h4>OFFLINE — 1</h4>
+<div class="member">Sam</div>
+</div>
+</div>
+
+<script>
+const messages=document.getElementById('messages');
+const input=document.getElementById('input');
+const title=document.getElementById('channelTitle');
+const form=document.getElementById('form');
+
+function addMessage(name,text){
+const item=document.createElement('div');
+item.className='message';
+const avatar=document.createElement('span');
+avatar.className='avatar';
+avatar.textContent=name[0].toUpperCase();
+const body=document.createElement('div');
+const heading=document.createElement('div');
+heading.innerHTML='<span class="name"></span><span class="time">Today</span>';
+heading.querySelector('.name').textContent=name;
+const content=document.createElement('div');
+content.className='content';
+content.textContent=text;
+body.append(heading,content);
+item.append(avatar,body);
+messages.appendChild(item);
+messages.scrollTop=messages.scrollHeight;
+}
+
+form.addEventListener('submit',function(e){
+e.preventDefault();
+const text=input.value.trim();
+if(!text)return;
+addMessage('DEX User',text);
+input.value='';
+});
+
+function switchChannel(channel,element){
+document.querySelectorAll('.channel').forEach(x=>x.classList.remove('active'));
+element.classList.add('active');
+title.textContent='# '+channel;
+input.placeholder='Message #'+channel+'...';
+messages.innerHTML='<div class="welcome"><h2># '+channel+'</h2><p style="color:#c5bdce">Welcome to the '+channel+' channel!</p></div>';
+}
+
+function switchServer(name,element){
+document.querySelectorAll('.server').forEach(x=>x.classList.remove('active'));
+element.classList.add('active');
+document.getElementById('serverName').textContent=name;
+messages.innerHTML='<div class="welcome"><h2>'+name+'</h2><p style="color:#c5bdce">Welcome to this server!</p></div>';
+}
+</script>
+</body>
+</html>
